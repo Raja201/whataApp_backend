@@ -15,17 +15,19 @@ export function createApp(io) {
   // Parse JSON body
   app.use(express.json({ limit: '1mb' }));
 
-  // Allowed origins (from env or default to Vercel frontend)
+  // Allowed origins
   const allowedOrigins = process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',').map(o => o.trim())
-    : ['https://whataapp-backend.onrender.com'];
+    : [
+        'https://whata-app-frontend.vercel.app', // frontend
+        'http://localhost:5173'                  // local dev
+      ];
 
   // CORS setup
   app.use(
     cors({
       origin: function (origin, callback) {
-        // Allow requests with no origin (e.g., mobile apps, curl)
-        if (!origin) return callback(null, true);
+        if (!origin) return callback(null, true); // allow server-to-server / curl
         if (allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
@@ -45,7 +47,6 @@ export function createApp(io) {
   app.use('/api', apiRoutes(io));
 
   // Error handler
-  // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
